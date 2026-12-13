@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>AgentBox</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="polish.css">
+  <link rel="stylesheet" href="motion.css">
+</head>
+<body>
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="sketch" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="7" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="1.7" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="sketch-big" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="2" seed="3" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+    </defs>
+  </svg>
+  <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="titlebar">
+    <span class="titlebar-brand"><img src="logo.svg" alt=""><strong>AgentBox</strong><small>MCP Desktop</small></span>
+    <button class="quick-search" data-action="palette" title="Поиск · Ctrl+K"><span data-icon="search"></span><span>Раздел, действие или инструмент</span><kbd>Ctrl K</kbd></button>
+    <div class="window-controls"><button data-action="minimize" aria-label="Свернуть">−</button><button data-action="maximize" aria-label="Развернуть">□</button><button class="window-close" data-action="close" aria-label="Закрыть">×</button></div>
+  </div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <nav id="navigation" aria-label="Разделы программы"></nav>
+      <div class="sidebar-bottom"><div class="sidebar-status"><span class="signal-dot" id="side-dot"></span><span id="side-status">Сервер выключен</span></div><button id="server-control" class="btn sidebar-power" data-action="start" disabled><span data-icon="play"></span><span>Запустить сервер</span></button><div class="local-note"><span data-icon="shield"></span><span>Локально и приватно</span></div></div>
+    </aside>
+    <main>
+      <header class="page-header"><div class="header-title"><button id="sidebar-toggle" class="icon-button" data-action="sidebar" title="Свернуть меню" aria-label="Свернуть меню" aria-expanded="true" aria-controls="navigation"><span data-icon="sidebar"></span></button><div class="page-heading"><h1 id="page-title">Обзор</h1><p id="page-description">Запросы, оценка токенов и время работы каждого агента.</p></div></div><div class="header-right"><span class="status-pill" id="header-status" role="status"><span class="signal-dot"></span>Выключен</span><span class="header-divider" aria-hidden="true"></span><button id="theme-toggle" class="icon-button" data-action="theme" title="Светлая тема" aria-label="Включить светлую тему"><span data-icon="sun"></span></button><button class="icon-button" data-action="refresh" title="Обновить" aria-label="Обновить"><span data-icon="refresh"></span></button></div></header>
+      <div id="error-banner" class="error-banner" hidden></div>
+      <div id="download-banner" class="download-banner" role="status" aria-live="polite" hidden><div><strong id="download-title">Установка браузера</strong><span id="download-message"></span></div><progress id="download-progress" aria-label="Прогресс установки"></progress></div>
+      <section id="content" aria-live="polite"><div class="loading-state"><img src="logo.svg" alt=""><span class="loader"></span>Подключаем локальную службу…</div></section>
+      <footer class="app-footer"><span>AgentBox <span class="footer-version">3.10.4</span><span class="footer-separator">·</span>Ваше рабочее пространство<span class="footer-separator">·</span><a class="footer-author" href="https://t.me/nixoryabuse" target="_blank" rel="noopener noreferrer" title="Telegram-канал автора">Автор: t.me/nixoryabuse</a></span><button data-page="help">Помощь <span data-icon="upRight"></span></button></footer>
+    </main>
+    <div id="save-tray" class="save-tray" hidden></div>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <dialog id="modal"></dialog>
+  <dialog id="palette"><div class="palette-input"><span data-icon="search"></span><input id="palette-search" placeholder="Раздел, действие или инструмент…" autocomplete="off" aria-label="Поиск"><kbd>ESC</kbd></div><div id="palette-results"></div><div class="palette-hint"><span>↑ ↓ выбрать</span><span>Enter открыть</span></div></dialog>
+  <div id="splash" aria-hidden="true">
+    <div class="splash-stage">
+      <div class="splash-mark">
+        <span class="splash-halo"></span>
+        <svg class="splash-logo" viewBox="0 0 64 64" fill="none">
+          <defs>
+            <linearGradient id="spTile" x1="6" y1="2" x2="58" y2="63" gradientUnits="userSpaceOnUse"><stop stop-color="#6ff2dd"/><stop offset=".5" stop-color="#1fb6d4"/><stop offset="1" stop-color="#0b5f86"/></linearGradient>
+            <linearGradient id="spSheen" x1="32" y1="3" x2="32" y2="34" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            <linearGradient id="spSpark" x1="26" y1="6" x2="39" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe08a"/><stop offset="1" stop-color="#ffa726"/></linearGradient>
+          </defs>
+          <rect class="sp-tile" x="2" y="2" width="60" height="60" rx="18" fill="url(#spTile)"/>
+          <path class="sp-fade" d="M5 21C5 10.5 11 4.2 21 4h22c9.2.2 15.4 5.6 16 14.4C48 10.6 20 9.8 5 21Z" fill="url(#spSheen)"/>
+          <rect class="sp-fade" x="2.6" y="2.6" width="58.8" height="58.8" rx="17.4" stroke="#fff" stroke-opacity=".34" stroke-width="1.2"/>
+          <g stroke-linecap="round" stroke-linejoin="round">
+            <path class="sp-fade" d="M16.4 33.2 32 41.4l15.6-8.2V47L32 55.4 16.4 47V33.2Z" fill="#04222c" fill-opacity=".34"/>
+            <path class="sp-fade" d="m32 41.4 15.6-8.2V47L32 55.4V41.4Z" fill="#fff" fill-opacity=".26"/>
+            <path class="sp-draw" pathLength="1" d="m16.4 33.2 15.6 8.2v14" stroke="#fff" stroke-width="2.7"/>
+            <path class="sp-draw sp-top" pathLength="1" d="M15.3 32.7 32 24.5l16.4 8.4L32 41.6 15.3 32.7Z" fill="#021a22" fill-opacity=".5" stroke="#fff" stroke-width="2.7"/>
+            <path class="sp-draw sp-edge" pathLength="1" d="M16.1 33.4V47l16.1 8.6 15.9-8.7-.2-13.6" stroke="#fff" stroke-width="2.7"/>
+            <path class="sp-draw" pathLength="1" d="M32 41.6 48.4 32.9" stroke="#fff" stroke-width="2.7"/>
+            <path class="sp-draw sp-flap" pathLength="1" d="M17.2 29.6 11.2 24.1M46.9 29.8l6.1-5.2" stroke="#fff" stroke-opacity=".78" stroke-width="2.3"/>
+          </g>
+          <path class="sp-spark" d="M32 6.2c1 5.1 3.1 7.2 8.2 8.2-5.1 1-7.2 3.1-8.2 8.2-1-5.1-3.1-7.2-8.2-8.2 5.1-1 7.2-3.1 8.2-8.2Z" fill="url(#spSpark)" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/>
+          <circle class="sp-dot sp-dot-1" cx="47.2" cy="13.4" r="2" fill="#fff" fill-opacity=".92"/>
+          <circle class="sp-dot sp-dot-2" cx="15.6" cy="15.6" r="1.5" fill="#fff" fill-opacity=".7"/>
+          <path class="sp-dot sp-dot-3" d="M52.6 19.2v3.2M51 20.8h3.2" stroke="#fff" stroke-opacity=".85" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="splash-word" aria-label="AgentBox"><span>A</span><span>g</span><span>e</span><span>n</span><span>t</span><span>B</span><span>o</span><span>x</span></div>
+      <p class="splash-note">мост между агентом и компьютером</p>
+      <div class="splash-bar"><i></i></div>
+      <p class="splash-status">Запускаем локальную службу…</p>
+    </div>
+  </div>
+  <script src="motion.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

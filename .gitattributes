@@ -1,0 +1,5 @@
+# Files are stored exactly as exported: batch files need CRLF and the setup scripts keep their UTF-8 BOM.
+* -text
+*.png binary
+*.ico binary
+*.zip binary

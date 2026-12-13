@@ -1,0 +1,86 @@
+/* AgentBox · «Lagoon Glass» — движение и заставка запуска.
+   Только transform/opacity/stroke; в скрытом окне декоративные анимации приостанавливаются. */
+
+/* ── заставка: коробка «рисуется» от руки, искра вспыхивает, буквы поднимаются ── */
+#splash {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow: hidden;
+  background:
+    radial-gradient(60% 60% at 50% 42%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
+    radial-gradient(50% 50% at 88% 8%, color-mix(in srgb, var(--sky) 20%, transparent), transparent 70%),
+    radial-gradient(46% 46% at 8% 96%, color-mix(in srgb, var(--amber) 14%, transparent), transparent 70%),
+    var(--bg);
+}
+.splash-stage { display: grid; justify-items: center; gap: 12px; padding-top: 18px; }
+.splash-mark { position: relative; width: 136px; height: 136px; }
+.splash-halo { position: absolute; inset: -46px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 40%, transparent), transparent); animation: sp-halo 1.3s var(--ease-out) .1s both; }
+.splash-logo { position: relative; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 18px 30px color-mix(in srgb, var(--accent) 50%, transparent)); }
+.sp-tile { transform-box: fill-box; transform-origin: center; animation: sp-tile .75s var(--spring) both; }
+.sp-fade { animation: sp-fade .5s ease-out .38s both; }
+.sp-draw { stroke-dasharray: 1 2; stroke-dashoffset: 1; animation: sp-draw .62s var(--ease-out) .5s forwards; }
+.sp-top { animation: sp-draw .62s var(--ease-out) .62s forwards, sp-fill .5s ease-out .95s both; }
+.sp-edge { animation-delay: .78s; }
+.sp-flap { animation-delay: 1s; }
+.sp-spark { transform-box: fill-box; transform-origin: center; animation: sp-pop .75s var(--spring) 1.05s both, sp-twinkle 2.2s ease-in-out 1.9s infinite; }
+.sp-dot { transform-box: fill-box; transform-origin: center; animation: sp-pop .5s var(--spring) both; }
+.sp-dot-1 { animation-delay: 1.25s; } .sp-dot-2 { animation-delay: 1.35s; } .sp-dot-3 { animation-delay: 1.45s; }
+.splash-word { display: flex; gap: 1px; margin-top: 6px; font: 650 38px/1 var(--font-display); letter-spacing: -.03em; }
+.splash-word span { display: inline-block; animation: sp-letter .6s var(--ease-out) both; }
+.splash-word span:nth-child(1) { animation-delay: .7s; } .splash-word span:nth-child(2) { animation-delay: .75s; } .splash-word span:nth-child(3) { animation-delay: .8s; } .splash-word span:nth-child(4) { animation-delay: .85s; }
+.splash-word span:nth-child(5) { animation-delay: .9s; } .splash-word span:nth-child(6) { animation-delay: .95s; color: var(--accent-text); } .splash-word span:nth-child(7) { animation-delay: 1s; color: var(--accent-text); } .splash-word span:nth-child(8) { animation-delay: 1.05s; color: var(--accent-text); }
+.splash-note { position: relative; margin: 0; padding-bottom: 10px; color: var(--text-2); font: 500 20px/1.2 var(--font-hand); animation: sp-fade .6s ease-out 1.15s both; transform: rotate(-1deg); }
+.splash-note::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: 0; height: 7px; background: var(--grad-warm); -webkit-mask: var(--scribble) left center / 100% 100% no-repeat; mask: var(--scribble) left center / 100% 100% no-repeat; transform-origin: left; animation: sp-underline .7s var(--ease-out) 1.4s both; }
+.splash-bar { width: 190px; height: 5px; margin-top: 8px; overflow: hidden; border-radius: 99px; background: var(--glass-3); animation: sp-fade .4s ease-out 1s both; }
+.splash-bar i { display: block; width: 38%; height: 100%; border-radius: inherit; background: var(--grad-line); animation: sp-bar 1.25s var(--ease) infinite; }
+.splash-status { margin: 0; color: var(--text-3); font-size: 12.5px; animation: sp-fade .4s ease-out 1.05s both; }
+#splash.leaving { pointer-events: none; animation: sp-leave .65s var(--ease) forwards; }
+#splash.leaving .splash-mark { animation: sp-lift .65s var(--ease) forwards; }
+
+@keyframes sp-tile { from { opacity: 0; transform: scale(.4) rotate(-16deg); } to { opacity: 1; transform: none; } }
+@keyframes sp-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sp-draw { to { stroke-dashoffset: 0; } }
+@keyframes sp-fill { from { fill-opacity: 0; } }
+@keyframes sp-pop { 0% { opacity: 0; transform: scale(0) rotate(-40deg); } 70% { opacity: 1; transform: scale(1.28) rotate(8deg); } 100% { opacity: 1; transform: none; } }
+@keyframes sp-twinkle { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.14) rotate(10deg); } }
+@keyframes sp-halo { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+@keyframes sp-letter { from { opacity: 0; transform: translateY(22px) rotate(5deg); } to { opacity: 1; transform: none; } }
+@keyframes sp-underline { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes sp-bar { from { transform: translateX(-110%); } to { transform: translateX(270%); } }
+@keyframes sp-leave { to { opacity: 0; transform: scale(1.05); } }
+@keyframes sp-lift { to { transform: translateY(-14px) scale(1.14); } }
+
+/* ── появление страницы: блоки вылетают по очереди ── */
+#content.page-enter > * { animation: page-enter .6s var(--ease-out) both; }
+#content.page-enter > :nth-child(2) { animation-delay: .05s; }
+#content.page-enter > :nth-child(3) { animation-delay: .1s; }
+#content.page-enter > :nth-child(4) { animation-delay: .15s; }
+#content.page-enter > :nth-child(n + 5) { animation-delay: .2s; }
+@keyframes page-enter { from { opacity: 0; transform: translateY(18px) scale(.99); } to { opacity: 1; transform: none; } }
+
+@keyframes ripple { from { opacity: .3; transform: scale(1); } to { opacity: 0; transform: scale(26); } }
+@keyframes beacon { 0% { opacity: .75; transform: scale(.55); } 70%, 100% { opacity: 0; transform: scale(1.7); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes breathe { 0%, 100% { opacity: .5; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes link-flow { to { stroke-dashoffset: -18; } }
+@keyframes busy-slide { from { left: -35%; } to { left: 100%; } }
+@keyframes indeterminate { from { background-position: -50% 0; } to { background-position: 150% 0; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(24px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes save-arrive { from { opacity: 0; transform: translateY(24px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes banner-arrive { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+@keyframes gallery-reflow { from { opacity: .35; transform: scale(.985); } to { opacity: 1; transform: none; } }
+
+.save-bar:not([hidden]) { animation: save-arrive .55s var(--spring); }
+.download-banner:not([hidden]), .error-banner:not([hidden]) { animation: banner-arrive .5s var(--ease-out); }
+.gallery-view-enter .artifact-card { animation: gallery-reflow .4s var(--ease) both; }
+
+/* переход темы: круг растёт из точки нажатия */
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; animation: none; }
+::view-transition-new(root) { animation: theme-reveal .7s var(--ease-out); }
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 50%)); }
+  to { clip-path: circle(var(--theme-radius, 150%) at var(--theme-x, 50%) var(--theme-y, 50%)); }
+}
+
+[data-motion-paused] *, [data-motion-paused] *::before, [data-motion-paused] *::after { animation-play-state: paused !important; }
