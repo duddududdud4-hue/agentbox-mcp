@@ -131,3 +131,38 @@ def test_old_session_header_does_not_break_post_after_server_update(workspace):
                 assert listed.status_code == 200
                 assert "execute_blender_code" in {tool["name"] for tool in listed.json()["result"]["tools"]}
     asyncio.run(check())
+
+
+def test_header_auth_variants_for_generic_mcp_clients(workspace):
+    async def check():
+        async with running_app(workspace) as (_, base):
+            token = workspace.bearer_token
+            payload = initialize(1)
+            async with httpx.AsyncClient(timeout=5) as client:
+                valid_headers = [
+                    {"Authorization": f"Bearer {token}"},
+                    {"Authorization": token},
+                    {"Authorization": f"Token {token}"},
+                    {"X-API-Key": token},
+                    {"X-API-Key": f"Bearer {token}"},
+                    {"Api-Key": token},
+                    {"X-Auth-Token": token},
+                    {"X-MCP-Token": token},
+                ]
+                for hdrs in valid_headers:
+                    resp = await client.post(base + "/mcp", headers=hdrs, json=payload)
+                    assert resp.status_code == 200, f"Expected 200 for {list(hdrs.keys())}, got {resp.status_code}"
+                    assert resp.json()["result"]["serverInfo"]["name"] == "AgentBox"
+
+                for bad_hdrs in (
+                    {"Authorization": "Bearer wrong-token"},
+                    {"Authorization": "Basic " + token},
+                    {"X-API-Key": "wrong-token"},
+                ):
+                    resp = await client.post(base + "/mcp", headers=bad_hdrs, json=payload)
+                    assert resp.status_code == 401
+
+                preflight = await client.options(base + "/mcp")
+                assert preflight.status_code == 200
+                assert "DELETE" in preflight.headers.get("access-control-allow-methods", "")
+    asyncio.run(check())

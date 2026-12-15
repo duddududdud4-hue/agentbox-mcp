@@ -103,3 +103,13 @@ test('closing a loading preview prevents the response from reopening it', async 
   assert.equal(app.run('preview.record'),null);
   assert.equal(app.run('preview.id'),null);
 });
+
+test('connections view exposes Authorization header and Bearer value for header-based MCP clients', () => {
+  const app=renderer();
+  app.run("state.info={master_prompt:''};state.config={agent_name:'Агент 1',agent_enabled:true,bearer_token:'mcp_sec_test123',port:8765,agent_profiles:[]};state.live={runtime:{public_url:'https://pc.tail1.ts.net'}};");
+  const html=app.run('connections()');
+  assert.match(html,/data-action="copy-auth-header"/);
+  assert.match(html,/data-action="copy-auth-value"/);
+  assert.match(html,/value="Authorization"/);
+  assert.match(html,/value="Bearer mcp_sec_test123"/);
+});

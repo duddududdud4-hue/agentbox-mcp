@@ -76,13 +76,56 @@ def _rpc_summary(body: bytes) -> str:
     return " rpc=" + ",".join(parts)
 
 
+_TOKEN_HEADERS = (
+    "x-api-key",
+    "api-key",
+    "x-auth-token",
+    "x-access-token",
+    "x-mcp-token",
+    "x-token",
+    "token",
+)
+
+
+def _strip_auth_scheme(value: str) -> str:
+    value = value.strip()
+    lower = value.lower()
+    for prefix in ("bearer ", "token ", "apikey ", "api-key "):
+        if lower.startswith(prefix):
+            return value[len(prefix):].strip()
+    return value
+
+
+def _extract_token(headers: Headers, query_params: dict[str, list[str]]) -> str | None:
+    """Extract an AgentBox token from Authorization, API-key headers, or query params."""
+    auth_header = headers.get("authorization", "").strip()
+    if auth_header and not auth_header.lower().startswith("basic "):
+        token = _strip_auth_scheme(auth_header)
+        if token:
+            return token
+
+    for name in _TOKEN_HEADERS:
+        raw = headers.get(name, "").strip()
+        if raw:
+            token = _strip_auth_scheme(raw)
+            if token:
+                return token
+
+    for key in ("token", "api_key", "auth"):
+        values = query_params.get(key)
+        if values and values[0].strip():
+            return values[0].strip()
+
+    return None
+
+
 class BearerAuthMiddleware:
     """
     ASGI Middleware that validates Bearer tokens, manages OAuth 2.0 endpoints for ChatGPT,
     and handles Cloudflare SSE buffering.
     Supports:
       1. RFC 8414 & RFC 7591 OAuth 2.0 Server for ChatGPT & OpenAI Apps
-      2. 'Authorization: Bearer <token>' HTTP Header
+      2. 'Authorization: Bearer <token>', bare 'Authorization: <token>', and 'X-API-Key: <token>' HTTP Headers
       3. '?token=<token>' or '?api_key=<token>' Query Parameter
       4. Active session tracking for /messages?session_id=... calls
       5. Absolute URL endpoint resolution for MCP clients
@@ -142,7 +185,7 @@ class BearerAuthMiddleware:
                 status_code=200,
                 headers={
                     "Access-Control-Allow-Origin": "*",
-                    "Access-Control-Allow-Methods": "GET, POST, OPTIONS, HEAD",
+                    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS, HEAD",
                     "Access-Control-Allow-Headers": "*",
                     "Access-Control-Max-Age": "86400",
                 }
@@ -297,22 +340,9 @@ class BearerAuthMiddleware:
         query_string = scope.get("query_string", b"").decode("utf-8")
         query_params = urllib.parse.parse_qs(query_string)
 
-        # Check Authorization Header
+        # Check Authorization, API-key headers, and query parameter fallbacks
         headers = Headers(scope=scope)
-        auth_header = headers.get("authorization", "")
-        provided_token = None
-
-        if auth_header.lower().startswith("bearer "):
-            provided_token = auth_header[7:].strip()
-
-        # Check query parameter fallback
-        if not provided_token:
-            if "token" in query_params:
-                provided_token = query_params["token"][0]
-            elif "api_key" in query_params:
-                provided_token = query_params["api_key"][0]
-            elif "auth" in query_params:
-                provided_token = query_params["auth"][0]
+        provided_token = _extract_token(headers, query_params)
 
         session_id = query_params.get("session_id", [None])[0] or query_params.get("sessionId", [None])[0]
 
@@ -339,7 +369,7 @@ class BearerAuthMiddleware:
             response = JSONResponse(
                 {
                     "error": "Unauthorized: Missing or invalid Bearer token.",
-                    "hint": "Pass 'Authorization: Bearer <TOKEN>' header or append '?token=<TOKEN>' to URL."
+                    "hint": "Pass 'Authorization: Bearer <TOKEN>' or 'X-API-Key: <TOKEN>' header, or append '?token=<TOKEN>' to URL."
                 },
                 status_code=401,
                 headers={
